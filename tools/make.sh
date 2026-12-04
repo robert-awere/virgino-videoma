@@ -3,6 +3,7 @@
 #   final (default)  full film at 1920×1080/24, grain + crf 19 in the cached chunks, mux copies the picture     → <film>/out/film.mp4
 #   proxy            12 fps 960×540 review copy, mux preset veryfast   → <film>/out/proxy.mp4
 #   range S E        seconds S–E of the film at full quality (a proof) → <film>/out/range_S-E.mp4
+# Fonts listed in <film>/fonts/fonts.txt (google/fonts OFL paths) are fetched first when missing.
 # Steps (each skipped when the film has no use for it, each timed into <film>/out/timings.log):
 #   voice   core/tts/tts.py when <film>/voice/lines.json is newer than voice/dur.json
 #   events  core/render/events.mjs (needs window.EV)
@@ -55,6 +56,12 @@ check() {
   esac
 }
 
+# fonts: .ttf files are not kept in git; fonts/fonts.txt lists google/fonts OFL paths (family/File), fetched when missing
+if [ -f "$FILM/fonts/fonts.txt" ]; then
+  while read -r f; do [ -n "$f" ] || continue
+    [ -f "$FILM/fonts/${f#*/}.ttf" ] || curl -sSfL -o "$FILM/fonts/${f#*/}.ttf" "https://raw.githubusercontent.com/google/fonts/main/ofl/$f.ttf" || { echo "could not fetch font $f"; exit 1; }
+  done < "$FILM/fonts/fonts.txt"
+fi
 check
 audio > "$OUTDIR/audio.log" 2>&1 & AP=$!
 # shellcheck disable=SC2086

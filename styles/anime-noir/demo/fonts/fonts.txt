@@ -1,0 +1,3 @@
+barlowsemicondensed/BarlowSemiCondensed-Medium
+barlowsemicondensed/BarlowSemiCondensed-SemiBold
+barlowsemicondensed/BarlowSemiCondensed-BlackItalic
