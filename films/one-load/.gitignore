@@ -1,0 +1,7 @@
+out/
+.cache/
+*.mp4
+*.wav
+*.ttf
+events.json
+voice/dur.json

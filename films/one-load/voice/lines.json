@@ -1,0 +1,16 @@
+[
+ {"id":"n_dolphin","text":"Go easy on it. That jam stain looks like a dolphin.","voice":"af_bella","speed":0.92},
+ {"id":"n_fans","text":"He's got fans at the bakery.","voice":"af_bella","speed":0.9},
+ {"id":"n_till","text":"Same as the till at work. You have to insult it a bit.","voice":"af_bella","speed":0.98},
+ {"id":"s_radiator","text":"They were out of oat milk. So it's tea that tastes like a radiator.","voice":"am_michael","speed":0.95},
+ {"id":"n_fav","text":"My favourite.","voice":"af_bella","speed":0.88},
+ {"id":"s_bus","text":"Is the twenty-two still running?","voice":"am_michael","speed":0.95},
+ {"id":"n_feels","text":"If it feels like it.","voice":"af_bella","speed":0.9},
+ {"id":"s_sono","text":"So, no.","voice":"am_michael","speed":0.9},
+ {"id":"n_hour","text":"My shirt's been done for an hour.","voice":"af_bella","speed":0.82},
+ {"id":"n_ask","text":"Can you fold the first one with me?","voice":"af_bella","speed":0.8},
+ {"id":"s_course","text":"Yeah. Course.","voice":"am_michael","speed":0.85},
+ {"id":"s_made","text":"The dolphin made it.","voice":"am_michael","speed":0.92},
+ {"id":"n_survivor","text":"He's a survivor.","voice":"af_bella","speed":0.9},
+ {"id":"n_next","text":"Next one's mine.","voice":"af_bella","speed":0.88}
+]

@@ -1,0 +1,16 @@
+"One Load" — credits and asset sources
+
+Story, direction, character design, picture, score and sound: original, made in code for this film.
+Characters: Nia, Sam and the regular are original designs (src/rig.js, src/modelsheet.js).
+Picture: Canvas 2D in headless Chromium, rendered with this repository's anime-noir engine and core tools
+  (core/render, tools/make.sh). The set is a small 3D laundromat model projected to painted plates (src/plates.js).
+  No demo story, design, shots or score were used.
+Score: synthesised in numpy in mix.py (Karplus-Strong nylon string, modal kalimba and harp tones, sine sub, filtered-noise
+  "breath" pad) — original, no samples. Key: D minor moving to F major, locked to the washer's 72 BPM.
+Foley and ambience: synthesised procedurally (mix.py; helpers from core/audio/sfx.py) — no recordings.
+Voices: Kokoro TTS v1.0 (kokoro-onnx), voices "af_bella" (Nia) and "am_michael" (Sam).
+  Model: Apache-2.0 (https://github.com/thewh1teagle/kokoro-onnx; hexgrad/Kokoro-82M). Synthetic voices.
+Font: Barlow Semi Condensed (Medium, SemiBold, Black Italic) by Jeremy Tribby — SIL Open Font License 1.1
+  (https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed); fetched at build time (fonts/fonts.txt).
+Tools: ffmpeg 6.1 (Ubuntu build, LGPL/GPL), Node.js, Playwright/Chromium, numpy, scipy, soundfile, soxr.
+No paid generation, stock footage, stock music or third-party images were used.
