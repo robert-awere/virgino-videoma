@@ -1,0 +1,14 @@
+"2%" — credits and asset sources
+
+Story, direction, picture, score and sound: original, made in code for this film.
+Picture: Canvas 2D in headless Chromium, rendered with the Lemo-Opuscar core tools
+  (https://github.com/lemomo-ai/lemo-opuscar). Style base: its "80s Cel Anime" STYLE.md, adapted as STYLE-NOIR.md.
+  No demo story, design, shots or score were used.
+Score: synthesised in numpy (FM electric piano, pad, bass, drum-machine voices) — original, no samples.
+Foley and ambience: synthesised procedurally (mix.py; helpers from Lemo-Opuscar core/audio/sfx.py) — no recordings.
+Voices: Kokoro TTS v1.0 (kokoro-onnx), voices "af_nicole" (Mika) and "af_heart" (Jo).
+  Model: Apache-2.0 (https://github.com/thewh1teagle/kokoro-onnx; hexgrad/Kokoro-82M). Synthetic voices.
+Font: Barlow Semi Condensed (Medium, SemiBold, Black Italic) by Jeremy Tribby — SIL Open Font License 1.1
+  (https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed), licence text in fonts/OFL.txt.
+Tools: ffmpeg (LGPL/GPL build from Ubuntu), Node.js, Playwright/Chromium, numpy, scipy, soundfile, soxr.
+No paid generation, stock footage, stock music or third-party images were used.

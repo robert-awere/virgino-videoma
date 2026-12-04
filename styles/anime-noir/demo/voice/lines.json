@@ -1,0 +1,16 @@
+[
+ {"id":"m_fine","text":"Yeah, I'm fine.","voice":"af_nicole","speed":0.9},
+ {"id":"m_closed","text":"Hi. We're closed. Mind the wet floor.","voice":"af_nicole","speed":0.92},
+ {"id":"m_take1","text":"Hey! Sorry, mad week. All good. Yeah, I'm fine! Let's get food soon.","voice":"af_nicole","speed":1.05},
+ {"id":"m_take1pb","text":"Yeah, I'm fine! Let's get food soon.","voice":"af_nicole","speed":1.05},
+ {"id":"m_take2","text":"Hey. It's me. I've been","voice":"af_nicole","speed":0.82},
+ {"id":"m_notfine","text":"I'm not fine.","voice":"af_nicole","speed":0.8},
+ {"id":"m_stay","text":"Can you stay on the phone?","voice":"af_nicole","speed":0.84},
+ {"id":"m_percent","text":"My phone's on one percent.","voice":"af_nicole","speed":0.88},
+ {"id":"m_okay","text":"Okay.","voice":"af_nicole","speed":0.85},
+ {"id":"j_here","text":"Hey. I'm here.","voice":"af_heart","speed":0.92},
+ {"id":"j_explain","text":"You don't have to explain anything.","voice":"af_heart","speed":0.92},
+ {"id":"j_talk","text":"Then I'll do the talking. Get the tram. I'll meet you at Harbour Street.","voice":"af_heart","speed":0.95},
+ {"id":"j_charger","text":"I've got a charger. And the terrible biscuits.","voice":"af_heart","speed":0.95},
+ {"id":"j_cat","text":"So. My neighbour's cat got into the lift again.","voice":"af_heart","speed":0.95}
+]

@@ -1,0 +1,6 @@
+out/
+.cache/
+voice/*.wav
+voice/dur.json
+events.json
+subtitles_en.srt

@@ -1,0 +1,15 @@
+{
+ "slug": "anime-noir",
+ "num": "",
+ "en": "Anime Noir",
+ "cn": "动画黑色电影",
+ "category_en": "Cartoons",
+ "category_cn": "卡通动画",
+ "film": "2%",
+ "film_cn": "2%",
+ "line": "A shop worker at a rainy tram shelter records, deletes and finally sends a voice note to the friend she has been avoiding.",
+ "line_cn": "雨夜电车站，便利店店员录了又删，终于把语音发给一直回避的朋友。",
+ "uses": ["Character drama", "Mental-health stories", "Music videos"],
+ "frame_sec": 182.0,
+ "dur": 300.0
+}

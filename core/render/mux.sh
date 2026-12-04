@@ -1,5 +1,7 @@
 #!/bin/sh
 # Mux the finished film: mux.sh video.mp4 mix.wav out.mp4 [fps] [grain]
+# LEMO_MUX_VIDEO=copy keeps the picture as it is (no fps/grain/re-encode): use it with a fastvideo.mjs render made with --grain and --crf 19.
+# LEMO_MUX_PRESET=<x264 preset> (default slow) trades file size for speed: medium is about 2x faster, veryfast for review copies
 # Video is output at the target frame rate (held segments get duplicated frames automatically); grain = grain strength (default 2, 0 = none; use 0 for pixel/vector styles)
 # Audio: two-pass loudnorm → −14 LUFS / TP −1.2 (a single pass is off by about 0.5 LU), then a 4× oversampled limiter at −1.6 dBFS (its look-ahead compensated), because AAC encoding adds
 #   inter-sample peaks loudnorm can't see. If the encoded film still peaks above −1 dBTP, the audio alone is encoded again with the limiter lower (the picture is copied, up to 3 times).
@@ -31,7 +33,9 @@ case "${LEMO_COLOR:-}" in ''|bt709) ;; *) die "LEMO_COLOR must be bt709 or unset
 # Only the newest ffmpeg is supported: an older one stops here with a clear message. A version that isn't a number (a git build) is let through
 command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || die "ffmpeg and ffprobe are needed (ffmpeg 7 or newer) and aren't on PATH"
 FFV=$(ffmpeg -version 2>/dev/null | sed -n '1s/^ffmpeg version n\{0,1\}\([0-9][0-9]*\)\..*/\1/p')
-[ -z "$FFV" ] || [ "$FFV" -ge 7 ] || die "needs ffmpeg 7 or newer, found $(ffmpeg -version 2>/dev/null | sed -n '1s/^ffmpeg version \([^ ]*\).*/\1/p'): update ffmpeg (Ubuntu 24.04 ships 6.1; use a static build such as https://johnvansickle.com/ffmpeg/)"
+# ffmpeg 6.x (Ubuntu 24.04's 6.1) is accepted with a note: every filter used here exists in 6.1, and the length checks below catch a misreported audio length
+[ -n "$FFV" ] && [ "$FFV" -eq 6 ] && echo "mux.sh: note: ffmpeg 6 found; it works, but ffmpeg 7 is the tested version" >&2
+[ -z "$FFV" ] || [ "$FFV" -ge 6 ] || die "needs ffmpeg 6 or newer (7 recommended), found $(ffmpeg -version 2>/dev/null | sed -n '1s/^ffmpeg version \([^ ]*\).*/\1/p'): update ffmpeg (Ubuntu 24.04 ships 6.1; use a static build such as https://johnvansickle.com/ffmpeg/)"
 
 # Check whether the audio length declared in the WAV header exceeds the file (for a WAV truncated on a sample boundary, ffmpeg itself reports no error). Reads the length byte by byte, independent of the machine's byte order
 wav_truncated() {   # returns 0 = the header declares more than the file holds; a placeholder length (0 or 0xFFFFFFFF) is treated as "length unknown", not truncated
@@ -117,10 +121,17 @@ TMP="$O.$$.part.$EXT"
 trap 'rm -f "$TMP"' EXIT
 trap 'exit 130' INT; trap 'exit 143' TERM
 # shellcheck disable=SC2086  (CARGS must split on spaces into several arguments; empty by default)
+if [ "${LEMO_MUX_VIDEO:-}" = copy ]; then
+  # the picture is already final (fastvideo.mjs --grain/--crf did the grain and encode, cached per chunk): only the audio is processed
+  ffmpeg -y -loglevel error -i "$V" -i "$A" -filter_complex "[1:a]$LN$(lim $CEIL),aresample=48000$PAD[a]" \
+    -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 256k -movflags +faststart -shortest "$TMP" \
+    || die "ffmpeg failed while writing '$O' (its message is above)"
+else
 ffmpeg -y -loglevel error -i "$V" -i "$A" \
   -filter_complex "[0:v]$VF[v];[1:a]$LN$(lim $CEIL),aresample=48000$PAD[a]" \
-  -map "[v]" -map "[a]" -c:v libx264 -preset slow -crf 19 -r "$FPS" $CARGS -c:a aac -b:a 256k -movflags +faststart -shortest "$TMP" \
+  -map "[v]" -map "[a]" -c:v libx264 -preset "${LEMO_MUX_PRESET:-slow}" -crf 19 -r "$FPS" $CARGS -c:a aac -b:a 256k -movflags +faststart -shortest "$TMP" \
   || die "ffmpeg failed while writing '$O' (its message is above)"
+fi
 [ -s "$TMP" ] || die "no output was written to '$O'"
 mv -f "$TMP" "$O" || die "could not move the finished film to '$O'"
 echo "$O"

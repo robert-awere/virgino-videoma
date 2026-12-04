@@ -138,3 +138,6 @@ styles/*/demo/stills/*_v1*
 
 # isometric-picture-book: the character list its font subset step writes
 styles/isometric-picture-book/demo/tools/chars.txt
+# fastvideo.mjs chunk cache and make.sh outputs
+**/.cache/chunks/
+styles/*/demo/voice/*.wav

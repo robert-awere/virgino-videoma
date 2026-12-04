@@ -10,6 +10,8 @@
 
 [**▶ Open the gallery**](https://lemomo-ai.github.io/lemo-opuscar/) · [中文画廊](https://lemomo-ai.github.io/lemo-opuscar/zh/)
 
+> **This fork (virgino-videoma)** adds a fast path: a cached chunk renderer, a one-command build and a new-film scaffolder. A one-shot edit of a 5-minute film rebuilds the final in about a minute. See [FASTPATH.md](FASTPATH.md). Upstream: [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), whose licences apply unchanged.
+
 <a href="https://trendshift.io/repositories/262645?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-262645" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/262645/daily?language=JavaScript" alt="lemomo-ai%2Flemo-opuscar | Trendshift" width="250" height="55"/></a>
 
 <sub>Official repo: [github.com/lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) · by Lemomo ([@lemomo_ai](https://x.com/lemomo_ai))</sub>
