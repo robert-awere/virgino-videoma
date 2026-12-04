@@ -8,14 +8,15 @@ The original build of that film took more than 90 minutes from brief to master.
 
 | Task | Before | Now |
 |---|---|---|
-| Full build from scratch (TTS, mix, render, mux) | about 20 min of tool time | 11 min (661 s) |
-| One shot edited → finished final | about 18 min (render + mux + readcheck) | 58 s |
+| Full build from scratch (TTS, mix, render, mux) | about 26 min (sum of the steps below + TTS 201 s + mix 54 s) | 11 min (661 s) |
+| One shot edited → finished final | about 21 min (render 8 min + readcheck 10 min + mux 213 s) | 58 s |
 | Re-render, nothing changed | 8 min | 18 s |
 | Caption reading-time check | about 10 min | 2–3 s |
 | Mux | 213 s (re-encodes the picture) | 34 s (audio only) |
 | 12 fps proxy review copy, cold | n/a | 261 s |
 
-"Before" is the original tools on the same machine (video.mjs, readcheck, mux.sh with ffmpeg 7 patched out).
+"Before" is the upstream tools on the same machine: video.mjs (8 min), readcheck (about 10 min, from the original
+production log) and mux.sh at its default preset (213 s, timed here with only its ffmpeg-7 gate relaxed).
 The rest of the original 90 minutes was writing the engine (rig, plates, effects, mix) and review loops;
 `tools/newfilm.sh` hands a new film that engine on day one.
 
