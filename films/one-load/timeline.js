@@ -2,6 +2,7 @@
 // Washer clock: 72 BPM (0.8333 s per beat, 3.333 s per bar).
 export const DUR = 300;
 export const BEAT = 60 / 72;
+export const END_T = 100.4;   // washer 4 finishes
 
 // shots: [id, t0, t1, scene, note]; contiguous, every boundary a whole number of frames at 24 fps
 export const SHOTS = [
@@ -17,10 +18,10 @@ export const SHOTS = [
   [10, 60.0, 68.0, 'coatOn', 'M side, coat on, display 2 MIN'],
   [11, 68.0, 74.0, 'doorReverse', 'W from the door, 1 MIN, Nia at the door'],
   [12, 74.0, 80.0, 'regularSlot', 'M the regular slapping a jammed coin slot'],
-  [13, 80.0, 92.0, 'fixSlot', 'M Nia fixes it without thinking'],
-  [14, 92.0, 99.0, 'endInsert', 'INS END, three beeps, drum winds down'],
-  [15, 99.0, 113.0, 'turnMCU', 'MCU Nia turns to her machine; energy drains'],
-  [16, 113.0, 124.0, 'handleSide', 'M side, hand on the handle, no pull'],
+  [13, 80.0, 100.0, 'fixSlot', 'M Nia fixes it without thinking; the regular offers a coin, she waves it off'],
+  [14, 100.0, 107.0, 'endInsert', 'INS END, three beeps, drum winds down'],
+  [15, 107.0, 116.0, 'turnMCU', 'MCU Nia turns to her machine; energy drains'],
+  [16, 116.0, 124.0, 'handleSide', 'M side, hand on the handle, no pull'],
   [17, 124.0, 133.0, 'highWide', 'W high, she sits back down in her coat'],
   [18, 133.0, 140.0, 'doorInsert', 'INS the street door, wet trainers'],
   [19, 140.0, 150.0, 'samDoor', 'M Sam with two teas'],
@@ -70,8 +71,9 @@ export const SFX = [
   [74.6, 'slot_slap'], [75.8, 'slot_slap'], [76.2, 'coin_reject'], [77.0, 'slot_slap'],
   [80.6, 'step'], [81.1, 'step'], [81.6, 'step'],
   [82.2, 'slot_slide'], [83.0, 'jiggle'], [84.2, 'thump'], [84.6, 'coins_drop'], [85.2, 'fill7'],
-  [92.4, 'end_beep'], [92.9, 'end_beep'], [93.4, 'end_beep'],
-  [115.0, 'handle_touch'], [124.5, 'coat_rustle'], [126.0, 'bench_creak'],
+  [89.6, 'coat_rustle'], [91.2, 'coin_offer'], [92.1, 'coat_rustle'], [93.4, 'laugh_soft', { gain: -6 }], [95.0, 'step'], [95.5, 'step'],
+  [100.4, 'end_beep'], [100.9, 'end_beep'], [101.4, 'end_beep'],
+  [118.0, 'handle_touch'], [124.5, 'coat_rustle'], [126.0, 'bench_creak'],
   [133.6, 'door_seal'], [134.2, 'step_wet'], [134.8, 'step_wet'], [135.4, 'step_wet'], [136.0, 'step_wet'],
   [140.6, 'hood_shake'], [148.6, 'cup_hand'], [158.4, 'bench_creak'], [168.2, 'laugh_breath'], [172.0, 'cup_lid'],
   [196.0, 'breath'], [203.6, 'breath'],
@@ -79,18 +81,18 @@ export const SFX = [
   [225.0, 'cloth_snap'], [228.4, 'fold'], [231.8, 'fold'], [238.4, 'fold'], [236.8, 'laugh_soft'],
   [244.0, 'smooth'], [245.2, 'smooth'],
   [261.0, 'basket'], [264.0, 'apron'], [266.5, 'cloth_snap'], [270.0, 'fold'],
-].map(([t, type]) => ({ t, type }));
+].map(([t, type, o]) => ({ t, type, o }));
 
 // ambience beds [t0, t1, type, gain dB]
 export const AMB = [
   [0, 300, 'room', 0], [0, 300, 'rain_window', 0],
-  [0, 13.5, 'drum4', 0], [13.5, 18.0, 'drum4', -8], [18.0, 92.4, 'drum4', 0], [92.4, 97.0, 'drum4_stop', 0],
+  [0, 13.5, 'drum4', 0], [13.5, 18.0, 'drum4', -8], [18.0, 100.4, 'drum4', 0], [100.4, 105.0, 'drum4_stop', 0],
   [85.2, 300, 'drum7', -7],
   [5.9, 13.5, 'rain_door', 0], [132.0, 141.0, 'rain_door', 0],
 ];
 // score cues [t0, t1, cue]
 export const MUS = [
-  [13.9, 18.0, 'title'], [18.0, 68.0, 'establish'], [74.0, 92.4, 'help'], [99.0, 123.0, 'drain'], [140.0, 186.0, 'sam'], [224.0, 260.0, 'fold'], [260.0, 300.0, 'next'],
+  [13.9, 18.0, 'title'], [18.0, 68.0, 'establish'], [74.0, 100.4, 'help'], [107.0, 123.0, 'drain'], [140.0, 186.0, 'sam'], [224.0, 260.0, 'fold'], [260.0, 300.0, 'next'],
 ];
 // near-silences (for checks): only the room hum and the rain
 export const SIL = [[124, 140], [186, 218]];
@@ -99,7 +101,7 @@ export const SIL = [[124, 140], [186, 218]];
 export const READOUT = t => {
   if (t < 13.5) return '1';
   if (t < 18) return null;                      // the title owns the display
-  if (t < 92.4) return String(Math.max(1, Math.ceil(32 - (t - 18) * (31 / (92.4 - 18)))));
+  if (t < END_T) return String(Math.max(1, Math.ceil(32 - (t - 18) * (31 / (END_T - 18)))));
   return 'END';
 };
 // every piece of readable text drawn in the picture (captions excluded): [id, text, t0, t1, box x0 y0 x1 y1, pass]
@@ -108,7 +110,7 @@ export const TEXT_BOXES = [
   { id: 'title', text: 'ONE LOAD', t0: 14.2, t1: 16.4, box: [520, 330, 1400, 640] },
   { id: 'roll', text: '32 MIN', t0: 16.9, t1: 18.0, box: [520, 330, 1400, 640], pass: true },   // the countdown, seen again in every wide
   { id: 'sticky', text: 'SAT 5AM CLEAN SHIRT!!', t0: 33.0, t1: 40.0, box: [600, 280, 1340, 820] },
-  { id: 'end', text: 'END', t0: 92.4, t1: 99.0, box: [620, 220, 1300, 500] },
+  { id: 'end', text: 'END', t0: 100.4, t1: 107.0, box: [620, 220, 1300, 500] },
   { id: 'end2', text: 'END', t0: 218.0, t1: 219.0, box: [900, 100, 1180, 220], pass: true },   // the same END, going dark
   { id: 'badge', text: 'NIA', t0: 242.0, t1: 252.0, box: [1040, 270, 1195, 340] },
   { id: 'credit', text: 'ONE LOAD · Written, drawn and scored in code · Voices: Kokoro TTS', t0: 291.0, t1: 300.0, box: [360, 860, 1560, 1000] },

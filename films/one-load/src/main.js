@@ -8,7 +8,7 @@ const E = mk(960, 540), ectx = E.getContext('2d');
 const q = new URLSearchParams(location.search);
 window.DUR = DUR;
 window.SHOTS = SHOTS.map(s => ({ t0: s.t0, t1: s.t1 }));   // chunk boundaries for fastvideo's cache
-window.CACHE_SALT = 'one-load-v2';
+window.CACHE_SALT = 'one-load-v3';
 let CUES = [], SCN = null;
 
 // captions: one per line (or split part), held max(1.8 s, voice + 0.6 s), never overlapping the next

@@ -53,7 +53,8 @@ e_rw = bedenv('rain_window') * db(-25); L += rlm * e_rw; R += rrm * e_rw
 e_rd = bedenv('rain_door', .15, .8) * db(-17); L += rl * e_rd * .8; R += rr * e_rd
 # the washer drum: a heavy load turning once every two beats; a soft thud each beat + slosh; it IS the clock
 OMEGA = np.pi / BEAT
-def drum_angle(t, T1=92.4, D=4.6):
+END_T = min(e['t'] for e in EV if e['type'] == 'amb' and e['bed'] == 'drum4_stop')
+def drum_angle(t, T1=END_T, D=4.6):
     t = np.asarray(t, float); d = np.clip(t - T1, 0, D)
     return np.where(t < T1, OMEGA * t, OMEGA * (T1 + d - d * d / (2 * D)))
 def drumbed(seed):
@@ -65,7 +66,7 @@ b4, s4, m4 = drumbed(3)
 ang = drum_angle(TT); beatph = (ang / np.pi) % 1.0                     # 0 at each beat (half-turn)
 thud_env = np.exp(-beatph * BEAT / .09)
 slosh_env = .5 + .5 * np.sin(ang + .8)
-spin = np.clip(1 - np.clip(TT - 92.4, 0, 4.6) / 4.6, 0, 1)            # winds down after END
+spin = np.clip(1 - np.clip(TT - END_T, 0, 4.6) / 4.6, 0, 1)            # winds down after END
 e4 = np.maximum(bedenv('drum4'), bedenv('drum4_stop') * spin)
 d4 = (b4 * thud_env * 1.1 + s4 * slosh_env * .35 + m4 * spin) * e4 * db(-20)
 L += d4 * 1.1; R += d4 * .8
@@ -113,7 +114,7 @@ FOL = {
     'cup_lid': (lambda: click(1.9, .35), -20), 'breath': (lambda: breathx(1.6, .14), -14), 'latch': (latch, -10), 'door_swing': (lambda: S(hinge(.6), whoosh(.4, .25)), -16),
     'cloth_snap': (snap, -12), 'fold': (lambda: rustle(.5, 700, 5000, .5), -18), 'laugh_soft': (lambda: S(laughb(.9), at(laughb(.7), .05)), -15),
     'smooth': (lambda: rustle(.9, 500, 3000, .45), -19), 'basket': (lambda: S(thump(.4, 140) * .5, creak(.3) * .5, bp(noise(.3), 600, 3000) * env_exp(.3, .08) * .3), -16),
-    'apron': (lambda: rustle(.8, 600, 4000, .55), -18),
+    'apron': (lambda: rustle(.8, 600, 4000, .55), -18), 'coin_offer': (lambda: S(coin_ring() * .6, at(coin_ring() * .4, .12)), -20),
 }
 PAN = {'slot_slap': -.25, 'coin_reject': -.25, 'slot_slide': -.25, 'jiggle': -.25, 'thump': -.25, 'coins_drop': -.25, 'fill7': -.3, 'horn_far': .4, 'door_seal': -.4}
 missing = sorted({e['type'] for e in EV if e['type'] not in FOL and e['type'] not in ('voice', 'amb', 'mus', 'cut', 'cue')})

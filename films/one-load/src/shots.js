@@ -8,7 +8,7 @@ import { cel, P, tube } from './cel.js';
 import { rain, splashes, glassDrops, bokeh, band } from './fx.js';
 import { mk, glow, proj, rigScale, drawFace, washerFace, washerZ, ROOM, BENCH, COUNTER } from './plates.js';
 import { washer, led, shirtFlat, shirtHeld, basket, apron, sticky } from './props.js';
-import { LINES, SFX, READOUT, BEAT } from '../timeline.js';
+import { LINES, SFX, READOUT, BEAT, END_T } from '../timeline.js';
 
 export let PL = null; export const setPlates = p => { PL = p; };
 export let VDUR = {}; export const setVdur = d => { VDUR = d; };
@@ -46,11 +46,11 @@ function wWorld(c, n, o) {
 }
 // washer 4's state at time t: readout, blink, drum, door
 const OMEGA = Math.PI / BEAT;   // one turn every two beats
-function drumA(t) { const T1 = 92.4, D = 4.6; if (t < T1) return OMEGA * t; const d = Math.min(t - T1, D); return OMEGA * (T1 + d - d * d / (2 * D)); }
-const endGlow = t => t >= 92.4 && t < 219 ? (((t - 92.4) % 1.2) < .8 ? 1 : .18) : 0;
+function drumA(t) { const T1 = END_T, D = 4.6; if (t < T1) return OMEGA * t; const d = Math.min(t - T1, D); return OMEGA * (T1 + d - d * d / (2 * D)); }
+const endGlow = t => t >= END_T && t < 219 ? (((t - END_T) % 1.2) < .8 ? 1 : .18) : 0;
 function w4(t, extra = {}) {
   const r = READOUT(t), door = t < 219.3 ? 0 : t < 219.8 ? .5 + (t - 219.3) : 1;
-  const o = { drum: drumA(t), clothes: t >= 288 ? 'empty' : 'shirt', wet: t < 92.4 ? 1 : clamp(1 - (t - 92.4) / 6), interior: .35, door: t >= 288 ? 0 : door };
+  const o = { drum: drumA(t), clothes: t >= 288 ? 'empty' : 'shirt', wet: t < END_T ? 1 : clamp(1 - (t - END_T) / 6), interior: .35, door: t >= 288 ? 0 : door };
   if (r === 'END') Object.assign(o, { text: t < 219 ? 'END' : '', sub: '', lit: endGlow(t), col: C.amber });
   else if (r) Object.assign(o, { text: r, sub: 'MIN', lit: 1, col: C.amber });
   if (t >= 222.4) o.clothes = 'empty';
@@ -137,6 +137,24 @@ function tote(k, q, s) { k.save(); k.translate(q[0], q[1]); k.scale(s, s); cel(k
   k.strokeStyle = '#34444e'; k.lineWidth = 16; k.beginPath(); k.moveTo(-80, -300); k.quadraticCurveTo(0, -470, 80, -300); k.stroke(); k.fillStyle = '#d8eee6'; k.fillRect(-60, -230, 110, 84); k.restore(); }
 const benchProps = (c, coat = true) => { if (coat) coatLump(c.x, wp([272, SEAT, 1110]), rigScale(VW.cam, [272, SEAT, 1110])); tote(c.x, wp([272, SEAT, 1210]), rigScale(VW.cam, [272, SEAT, 1210]) * .9); };
 
+
+// a drawn hand with fingers, for close-ups (wrist at x,y; fingers point along rot; curl 0 flat .. 1 fist; back of the hand toward camera)
+function bigHand(k, x, y, rot, sc, m, curl = 0, o = {}) {
+  const lw = 2.6 / sc, co = { lx: 5, ly: -6, lw, rim: null };
+  k.save(); k.translate(x, y); k.rotate(rot); k.scale(sc, o.mirror ? -sc : sc);
+  const th = o.thumb ?? .9;   // thumb opening
+  cel(k, tube([[22, -34], [50, -34 - 40 * th], [74 - 20 * curl, -40 - 56 * th]], [30, 26, 20]), m.skin, co);
+  const F = [[-36, 62, -.16], [-12, 72, -.05], [12, 68, .05], [34, 54, .16]];
+  for (const [fy, len, sp] of [...F].reverse()) {
+    const l = len * (1 - .55 * curl), a1 = sp + curl * .35, a2 = a1 + curl * .6;
+    const p0 = [96, fy * .9], p1 = [p0[0] + Math.cos(a1) * l * .55, p0[1] + Math.sin(a1) * l * .55], p2 = [p1[0] + Math.cos(a2) * l * .45, p1[1] + Math.sin(a2) * l * .45];
+    cel(k, tube([p0, p1, p2], [24, 21, 17]), m.skin, co);
+  }
+  cel(k, P('M-6,-40 C30,-50 80,-48 102,-36 C112,-12 112,14 100,38 C76,50 30,50 -6,40 C-14,14 -14,-14 -6,-40 Z'), m.skin, { ...co, lx: 5, ly: -6 });
+  for (const fy of [-30, -10, 10, 30]) { k.strokeStyle = rgba(m.skin.l, .35); k.lineWidth = lw * .8; k.beginPath(); k.moveTo(92, fy * .9 - 4); k.quadraticCurveTo(98, fy * .9, 92, fy * .9 + 4); k.stroke(); }
+  k.restore();
+}
+
 // ============================ SCENES ============================
 export const SCN = {
   // 1 — 0–3.5: washer 4's display at 1 MIN; in the door glass, Nia zips her coat and turns to go
@@ -210,8 +228,8 @@ export const SCN = {
     sticky(c.x, 960, 550 + lt * 2, 2.2, -.05, pulse(t, evs('pen_tap'), .12));
     const m = model('room', 'nia'), tap = pulse(tq, evs('pen_tap'), .2), tip = [1290 - lt * 4, 690 - tap * 40];
     c.x.save(); c.x.translate(tip[0], tip[1]); c.x.rotate(-.75); c.x.fillStyle = '#1d2846'; c.x.fillRect(-8, 0, 16, 300); c.x.fillStyle = '#d8eee6'; c.x.fillRect(-8, 260, 16, 40); c.x.restore();
-    cel(c.x, tube([[2000, 1150], [1650, 1000], [tip[0] + 190, tip[1] + 210]], [150, 130, 110]), m.top, { lx: 5, ly: -6, lw: 2.4 });
-    drawHand(c.x, [tip[0] + 160, tip[1] + 180], -2.2, m, 1.1, 2.3);
+    cel(c.x, tube([[2000, 1150], [1700, 980], [tip[0] + 330, tip[1] + 330]], [150, 130, 110]), m.top, { lx: 5, ly: -6, lw: 2.4 });
+    bigHand(c.x, tip[0] + 330, tip[1] + 330, -2.36, 1.55, m, .7, { thumb: .4 });
   },
   // 8 — 40–52: she talks to the washer, deadpan
   talkWasher(c) {
@@ -257,43 +275,50 @@ export const SCN = {
     figB(c, { who: 'reg', outfit: 'coat', at: [-150, HIP - 4, pz(7, .55)], armR: .35 + slap * .6, tilt: .04 });
     const rj = seg(t, 76.2, 76.9); if (rj > 0 && rj < 1) { const q = wp([-226, -78 - rj * rj * 80, pz(7, .9)]); c.x.fillStyle = '#cfd6da'; c.x.beginPath(); c.x.ellipse(q[0], q[1], 7, 7, 0, 0, 7); c.x.fill(); }
   },
-  // 13 — 80–92: Nia steps in and fixes it without thinking
+  // 13 — 80–100: Nia steps in and fixes it without thinking; the regular offers a coin, she waves it off, then looks down the row
   fixSlot(c) {
     const { t } = c, tq = on2(t);
     view(c, 'machines', { at: [-230, -70, 860], z: 1.05 }); wWorld(c, 4, w4(t)); wWorld(c, 7, w7(t));
-    const aside = ss(seg(tq, 80.4, 81.4)), nod = tq > 88 && tq < 89.2 ? .04 * Math.sin((tq - 88) * 6) : 0;
-    figB(c, { who: 'reg', outfit: 'coat', at: [-150, HIP - 4, lerp(pz(7, .55), pz(6, .3), aside)], armR: 0, tilt: .04 + nod });
-    const wu = seg(tq, 80.5, 81.9), walking = wu > 0 && wu < 1, z = walking ? lerp(1060, 925, ss(wu)) : wu <= 0 ? 1060 : 925;
+    const aside = ss(seg(tq, 80.4, 81.4)) * (1 - ss(seg(tq, 96.2, 97.6))), nod = tq > 88 && tq < 89.2 ? .04 * Math.sin((tq - 88) * 6) : 0;
+    const offer = ss(seg(tq, 91.0, 91.5)) * (1 - ss(seg(tq, 92.6, 93.1))), lau = tq > 93.4 && tq < 94.6 ? Math.abs(Math.sin((tq - 93.4) * 9)) * 3 : 0;
+    const regAt = [-150, HIP - 4 + lau, lerp(pz(7, .55), pz(6, .3), aside)];
+    figB(c, { who: 'reg', outfit: 'coat', at: regAt, armR: offer * .85, tilt: .04 + nod + ss(seg(tq, 89.6, 90.2)) * .06 * (1 - ss(seg(tq, 96, 96.6))) });
+    if (offer > .5) { const q = wp(regAt), s = rigScale(VW.cam, regAt); c.x.fillStyle = '#d9dee2'; c.x.strokeStyle = '#4a4e5c'; c.x.lineWidth = 2; c.x.beginPath(); c.x.ellipse(q[0] + 186 * s, q[1] - 250 * s, 11, 11, 0, 0, 7); c.x.fill(); c.x.stroke(); }
+    const wu = seg(tq, 80.5, 81.9), walking = wu > 0 && wu < 1, bu = seg(tq, 95.0, 95.9), back = bu > 0 && bu < 1;
+    const z = walking ? lerp(1060, 925, ss(wu)) : wu <= 0 ? 1060 : lerp(925, 952, ss(bu));
     const slot = [-226, -80, pz(7, .92)], jig = (tq > 83 && tq < 83.7) ? Math.sin(tq * 40) * 2 : 0, th = pulse(tq, [84.2], .3);
-    let pose = walking ? walkPose(wu * 2) : POSES.handle, reach = null;
+    let pose = walking ? walkPose(wu * 2) : back ? walkPose(1 - bu * 2) : POSES.handle, reach = null;
     if (!walking && wu >= 1 && tq < 85.6) reach = [null, tq < 84.0 ? [slot[0], slot[1] + jig, slot[2] + 25 * (1 - seg(tq, 81.9, 82.2))] : [-228, -90 - th * 10, pz(7, 1.05)]];
-    const talk = tq >= 85.8, ex = talk ? 'deadpan' : { mouth: 'flat', lid: .25, look: [-1, .2], brow: .1 };
+    const wave = tq >= 92.0 && tq < 93.2;
+    if (tq >= 85.6 && !back) pose = { ...POSES.stand, arms: wave ? [[.1, .2], [1.9 + Math.sin((tq - 92) * 18) * .15, 2.7]] : POSES.stand.arms };
+    const talk = tq >= 85.8 && tq < 95, look = tq >= 95;
+    const ex = look ? { mouth: 'flat', lid: .35 + seg(tq, 96, 99) * .15, look: [-.9, .15], brow: .3 + seg(tq, 96, 99) * .2 } : wave ? { mouth: 'smirk', lid: .3, brow: -.25, look: [-.6, 0] } : tq > 93.2 ? 'laugh' : talk ? 'deadpan' : { mouth: 'flat', lid: .25, look: [-1, .2], brow: .1 };
     fig(c, { who: 'nia', outfit: 'coat', at: [-140, HIP, z], dir: [0, 0, -1], pose: { ...pose, head: { view: talk ? '3q' : 'side', expr: face(t, 'N', ex, 6) } }, reach });
     if (tq > 84.6 && tq < 85.3) { const k = seg(tq, 84.6, 85.3); for (let i = 0; i < 3; i++) { const q = wp([-224, -82 - k * 18, pz(7, .9)]); c.x.fillStyle = '#cfd6da'; c.x.fillRect(q[0] - 4, q[1] + i * 8 * k, 8, 4); } }
   },
-  // 14 — 92–99: END; three beeps; the drum winds down
+  // 14 — 100–107: END; three beeps; the drum winds down
   endInsert(c) {
     const { t } = c;
     screen(c); c.x.fillStyle = '#0b111e'; c.x.fillRect(0, 0, W, H);
     washerBig(c, -36, 128, 4, w4(t));
-    if (t >= 92.4) amberWash(c, endGlow(t) * .7, 960, 340, 900);
+    if (t >= END_T) amberWash(c, endGlow(t) * .7, 960, 340, 900);
   },
-  // 15 — 99–113: she turns from the regular to her machine; the amber finds her face
+  // 15 — 107–116: she turns from the regular to her machine; the amber finds her face
   turnMCU(c) {
     const { t } = c, tq = on2(t);
     view(c, 'machines', { at: [-230, -40, 760], z: 2.1, blur: true, dim: .2 });
     screen(c); glow(c.e, 160, 300, 260, C.amber, .5 * endGlow(t)); glow(c.x, 160, 520, 600, C.amber, .12 * endGlow(t));
-    const turn = ss(seg(tq, 101.4, 102.0)), sag = ss(seg(tq, 104.5, 108));
+    const turn = ss(seg(tq, 108.0, 108.6)), sag = ss(seg(tq, 110.5, 113.5));
     const ex = turn < .5 ? { mouth: 'smirk', lid: .3, look: [-.6, 0], brow: -.1 } : sag < .5 ? { mouth: 'flat', lid: .35, look: [-.8, .1], brow: .4 } : 'tired';
     lit(c, k => bust(k, { who: 'nia', outfit: 'coat', set: 'room', x: 1000 + turn * 40, y: 470 + sag * 16, s: 1.25, flip: turn < .5 ? 1 : -1, tilt: sag * .05, breath: Math.sin(t * 1.2) * .3, expr: face(t, 'N', ex, 7) }),
       { x: 300, y: 450, r: 1300, a: turn * endGlow(t) });
   },
-  // 16 — 113–124: side-on at washer 4, crouched, hand on the handle; she doesn't pull
+  // 16 — 116–124: side-on at washer 4, crouched, hand on the handle; she doesn't pull
   handleSide(c) {
     const { t, lt } = c, tq = on2(t);
     view(c, 'row', { at: [-190, -100, 610], z: 1.15 + lt * .002 }); wWorld(c, 4, w4(t));
-    const down = ss(seg(tq, 113.3, 114.6)), pose = blendPose(POSES.stand, CROUCH, down);
-    const handle = [-228, -124, pz(4, .9)], touch = tq >= 115;
+    const down = ss(seg(tq, 116.3, 117.5)), pose = blendPose(POSES.stand, CROUCH, down);
+    const handle = [-228, -124, pz(4, .9)], touch = tq >= 118;
     lit(c, k => fig(c, { k, who: 'nia', outfit: 'coat', at: [-176, lerp(HIP, FL + 56, down), pz(4, .45)], dir: [-1, 0, 0], pose: { ...pose, head: { view: 'side', expr: face(t, 'N', { lid: .5, look: [-.6, .5], mouth: 'flat', brow: .6 }, 8) } }, reach: [null, touch ? handle : null] }),
       { ...toScr(wp([-230, -40, pz(4)])), r: 700, a: endGlow(t) });
   },
@@ -349,7 +374,7 @@ export const SCN = {
     glow(c.x, 1380, 330, 240, C.amber, .25 * endGlow(t)); glow(c.e, 1380, 330, 160, C.amber, .4 * endGlow(t));
     c.x.fillStyle = '#56627a'; c.x.fillRect(0, 700, W, 70); c.x.fillStyle = '#3a465e'; c.x.fillRect(0, 770, W, 320);
     cup(c.x, 760, 560, 3.2, 3); cup(c.x, 1160, 566, 3.2, 3, .02);
-    drawHand(c.x, [1290, 700 - lt * 1.5], -1.4, model('window', 'nia'), 1.3, 2.2);
+    bigHand(c.x, 1520, 690 - lt * 1.5, Math.PI - .15, 1.5, model('window', 'nia'), .45, { mirror: true });
   },
   // 23 — 186–194: over Sam's shoulder; Nia looks past him at washer 4
   otsSam(c) {
@@ -384,9 +409,9 @@ export const SCN = {
     let hp = tq < 218.6 ? [lerp(2000, hd[0] + 20, ss(seg(tq, 218, 218.6))), hd[1] + 40] : tq < 219.8 ? [hd[0] + 20 - ss(seg(tq, 219.3, 219.8)) * 140, hd[1]] : null;
     if (tq >= 220.6) { const u = ss(seg(tq, 220.6, 221.6)), v = ss(seg(tq, 222.2, 223.4)); hp = [lerp(1900, ox + 230 * s, u) + v * 900, lerp(700, oy + 360 * s, u) - v * 300]; }
     if (hp) {
-      cel(c.x, tube([[2100, hp[1] + 260], [1800, hp[1] + 140], [hp[0] + 60, hp[1] + 20]], [150, 130, 110]), m.coat, { lx: 5, ly: -6, lw: 2.4 });
+      cel(c.x, tube([[2100, hp[1] + 260], [1800, hp[1] + 140], [hp[0] + 175, hp[1] + 20]], [150, 130, 110]), m.coat, { lx: 5, ly: -6, lw: 2.4 });
       if (tq >= 222.2) cel(c.x, P(`M${hp[0] - 120},${hp[1] - 30} C${hp[0] - 60},${hp[1] - 120} ${hp[0] + 80},${hp[1] - 90} ${hp[0] + 120},${hp[1]} C${hp[0] + 60},${hp[1] + 160} ${hp[0] - 80},${hp[1] + 200} ${hp[0] - 140},${hp[1] + 90} Z`), { f: C.shirt, s: C.shirtSh, l: C.shirtLn }, { lx: 5, ly: -5, lw: 3 });
-      drawHand(c.x, hp, -1.6, m, 1.2, 2.0);
+      bigHand(c.x, hp[0] + 170, hp[1] + 20, Math.PI, 1.45, m, tq < 218.6 ? .2 : .65, { mirror: true });
     }
   },
   // 27 — 224–242: the fold, together
@@ -409,7 +434,7 @@ export const SCN = {
     const g = c.x.createRadialGradient(960, 500, 200, 960, 540, 1200); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,14,26,.55)'); c.x.fillStyle = g; c.x.fillRect(0, 0, W, H);
     shirtFlat(c.x, 960, 600, 1.6, 'room', 3, -.04);
     const m = model('room', 'nia'), sm = tq < 245.2 ? seg(tq, 244, 244.9) : seg(tq, 245.2, 246.1), hx = tq < 244 ? 1600 : tq < 246.2 ? lerp(760, 1180, ss(sm)) : lerp(1180, 1600, ss(seg(tq, 246.6, 247.4)));
-    if (hx < 1590) { cel(c.x, tube([[2100, 1300], [1700, 1000], [hx + 100, 470]], [180, 150, 130]), m.coat, { lx: 5, ly: -6, lw: 2.4 }); drawHand(c.x, [hx, 440], -2.0, m, 1.0, 2.6); }
+    if (hx < 1590) { cel(c.x, tube([[2100, 1300], [1700, 1000], [hx + 150, 560]], [180, 150, 130]), m.coat, { lx: 5, ly: -6, lw: 2.4 }); bigHand(c.x, hx + 150, 560, -2.5, 1.7, m, .05, { thumb: .7 }); }
   },
   // 29 — 252–260: breath out, a small smile
   smileCU(c) {
