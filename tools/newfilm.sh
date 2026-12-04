@@ -9,7 +9,7 @@ DEST=${1:?usage: newfilm.sh <new-folder> [style-slug]}; SLUG=${2:-anime-noir}
 SRC="$LIB/styles/$SLUG/demo"
 [ -f "$SRC/index.html" ] || { echo "no demo page at styles/$SLUG/demo/index.html"; exit 2; }
 [ -e "$DEST" ] && { echo "$DEST already exists; pick a new folder"; exit 2; }
-mkdir -p "$DEST"
+mkdir -p "$DEST"; DEST=$(cd "$DEST" && pwd)   # absolute: the copy below runs from inside the demo folder
 # everything but outputs and generated files
 ( cd "$SRC" && find . -type f \
     ! -path './out/*' ! -path './.cache/*' ! -path './stills/*' ! -path './review/*' ! -path './proof/*' \
@@ -17,6 +17,7 @@ mkdir -p "$DEST"
   | while read -r f; do mkdir -p "$DEST/$(dirname "$f")"; cp "$f" "$DEST/$f"; done )
 # the demo's build.sh finds make.sh relative to the library; the copy calls it by absolute path
 [ -f "$DEST/build.sh" ] && printf '#!/bin/sh\n# sh build.sh [final|proxy|range S E]\nHERE=$(cd "$(dirname "$0")" && pwd)\nexec sh "%s/tools/make.sh" "$HERE" "${@:-final}"\n' "$LIB" > "$DEST/build.sh"
+printf 'out/\n.cache/\n*.mp4\n*.wav\n*.ttf\nevents.json\nvoice/dur.json\n' > "$DEST/.gitignore"   # keeps the source and subtitles, not renders
 cat > "$DEST/NEXT.md" <<EOF
 # Next steps (started from styles/$SLUG/demo)
 

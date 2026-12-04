@@ -15,6 +15,17 @@ This repository is a library of film styles. Each style has a `styles/<slug>/STY
 
 **Films outside `styles/` are the user's: no LemoLab credit, no watermark.**
 
+## Fast path (virgino-videoma): always do this
+
+These are defaults for every film in this fork; the user does not need to ask for them. Details: [`FASTPATH.md`](FASTPATH.md).
+
+- **Setup.** If `node_modules/`, `.venv/` and `core/tts/kokoro-v1.0.onnx` exist, the cloud environment's setup script has already installed everything: skip `setup.sh deps`. Otherwise start it in the background as in **Workflow**.
+- **Start the film with the scaffolder**, never from an empty folder: `sh tools/newfilm.sh films/<slug> <style>`. Use `anime-noir` for character drama and night/city stories, otherwise the chosen style's slug (its demo engine is the starting point; replace story, shots, props, palette and timings as DIRECTOR.md requires). Then follow the film's `NEXT.md`.
+- **Expose `window.SHOTS` and `window.TEXTS_PURE = true`** from the first draft (shot cache and instant readcheck).
+- **Build only with `tools/make.sh`:** `sh tools/make.sh films/<slug> proxy` for reviews, `… range S E` for a proof or a passage, `… final` for the film (`POSTER_T=<s>` also writes the poster). Don't call `video.mjs` / `mux.sh` directly. The finished film is `films/<slug>/out/film.mp4`.
+- **Time the production.** Append a line `<ISO time> <stage> start|done` to `films/<slug>/out/stages.log` at the start and end of each Workflow stage (brief, treatment, look, storyboard, produce, deliver); `make.sh` adds per-step times to `out/timings.log`. In the delivery report, give the total and the slowest stages.
+- **Keep the source.** `films/<slug>/` is tracked in this fork, minus renders, caches, audio and fonts. Commit it to the session's working branch when the film is delivered.
+
 ## Start
 
 - **Their own styles first.** If `~/lemo-my-styles/README.md` exists, read it: it lists every style the user has saved, wherever it's kept, and their own styles ([`MY-STYLES.md`](MY-STYLES.md)) count like library styles. When they name a style, look there first, then in the library.
@@ -91,7 +102,7 @@ Report progress in the user's language. If a step fails, read the error, fix the
 
 ## Where things go
 
-- The film's project folder is `films/<name>/` in a clone (ignored by git), or `<name>/` in the user's folder in skill mode (see the skill's `SKILL.md`). Wherever a guide says `films/<name>/`, read "the project folder". Work only there, unless the user asks you to work in their own project.
+- The film's project folder is `films/<name>/` in a clone (its source is tracked in this fork; see **Fast path**), or `<name>/` in the user's folder in skill mode (see the skill's `SKILL.md`). Wherever a guide says `films/<name>/`, read "the project folder". Work only there, unless the user asks you to work in their own project.
 - Run `node core/…` and `sh tools/…` from the library root (`$LIB` in skill mode).
 - `core/` has ready-made tools (rendering, TTS, speech check, sampler, sfx, mux). Use them or your own stack, but don't edit `core/` or `styles/` for a user's film.
 - Never kill processes you didn't start. Don't leave background processes running.

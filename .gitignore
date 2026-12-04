@@ -82,8 +82,14 @@ styles/*/demo/stills/*
 # Illustrative plates a demo's build needs (AI-generated, credited in CREDITS) are committed, not re-fetched
 !styles/news-package/demo/assets/plates/*.jpg
 
-# The user's own films (what the agent makes)
-/films/
+# The user's own films: source is kept in git (this fork); renders, caches, audio and fonts are not
+/films/*/out/
+/films/*/.cache/
+/films/**/*.mp4
+/films/**/*.wav
+/films/**/*.ttf
+/films/*/events.json
+/films/*/voice/dur.json
 
 
 # Production logs are internal: they stay local
