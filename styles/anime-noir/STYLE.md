@@ -19,6 +19,10 @@ A night-drama variant of [80s Cel Anime](../cel-anime-80s/STYLE.md): the same pa
 
 `cel.js` cel shading (shadow = shape minus the shape shifted toward the light, evenodd) · `pal.js` colour models per set · `mika.js` character rig (heads 3/4, side, back; poses; walk) · `plates.js` painted colour + emissive plates · `phoneui.js` phone screens · `fx.js` rain, splashes, glass drops, bokeh · `post.js` bloom, halation, vignette, scanlines · `shots.js` one function per scene · `timeline.js` the one timeline for picture, sound and captions · `mix.py` beds, foley, voice fx, FM score, ducking.
 
+## Kit (kit/)
+
+Reusable parts from *One Load*: projected 3D set (cameras, culled boxes, sprites on world faces), arm IK and world placement of rigs, fingered close-up hands, 14-segment LED. Import from `/styles/anime-noir/kit/…`; see [kit/README.md](kit/README.md).
+
 ## Fast path
 
 Start a new film from this engine with `sh tools/newfilm.sh <folder> anime-noir`, then build with `sh tools/make.sh <folder> proxy` while editing and `final` at the end. See [FASTPATH.md](../../FASTPATH.md).
